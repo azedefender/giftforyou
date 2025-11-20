@@ -1,0 +1,5 @@
+# Russian translations for giftforyou plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: giftforyou 1.0\n"
+"Language: ru_RU\n"

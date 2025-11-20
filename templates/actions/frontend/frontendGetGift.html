@@ -1,0 +1,86 @@
+<div class="giftforyou-page" style="text-align: center; padding: 50px 20px; font-family: Arial, sans-serif;">
+    <h1 style="font-size: 36px; margin-bottom: 30px;">Подарок для вас!</h1>
+
+    {:if !$has_products}
+        <p>В данный момент акция недоступна. Подарки закончились.</p>
+    {:else}
+        <button id="spin-button" class="button" style="padding: 15px 40px; font-size: 20px; cursor: pointer;">
+            Крутить
+        </button>
+
+        <div id="gift-result" style="margin-top: 40px; display: none;">
+            <h2>Ваш подарок:</h2>
+            <div class="gift-product" style="margin: 30px auto; max-width: 300px; border: 1px solid #ddd; padding: 20px; border-radius: 10px;">
+                <img id="gift-image" src="" alt="" style="max-width: 100%; border-radius: 8px;">
+                <h3 id="gift-name" style="margin: 15px 0;"></h3>
+                <p id="gift-price" style="font-size: 18px; color: #d00; font-weight: bold;"></p>
+                <p><a id="gift-link" href="" target="_blank">Перейти к товару</a></p>
+            </div>
+
+            <div id="email-form" style="margin-top: 30px;">
+                <p>Введите ваш email, чтобы получить информацию о подарке:</p>
+                <input type="email" id="gift-email" placeholder="your@email.com" style="padding: 10px; width: 250px; margin-right: 10px;">
+                <button id="send-email" class="button">Отправить</button>
+                <div id="email-status" style="margin-top: 10px; color: green;"></div>
+            </div>
+        </div>
+    {:/if}
+</div>
+
+<script src="{$wa_url}wa-content/js/jquery/jquery-3.6.0.min.js"></script>
+<script>
+$(function() {
+    $('#spin-button').click(function() {
+        $.post('?plugin=giftforyou&action=getGift', {action: 'get_gift'}, function(r) {
+            if (r.status === 'ok') {
+                $('#gift-image').attr('src', r.product.image);
+                $('#gift-name').text(r.product.name);
+                $('#gift-price').text(r.product.price);
+                $('#gift-link').attr('href', r.product.url).text('Перейти к товару');
+
+                $('#gift-result').show();
+                $('#spin-button').hide();
+            }
+        }, 'json');
+    });
+
+    $('#send-email').click(function() {
+        var email = $('#gift-email').val();
+        if (!email) {
+            alert('Введите email');
+            return;
+        }
+
+        $.post('?plugin=giftforyou&action=getGift', {
+            action: 'send_email',
+            email: email,
+            product: {
+                name: $('#gift-name').text(),
+                price: $('#gift-price').text(),
+                url: $('#gift-link').attr('href')
+            }
+        }, function(r) {
+            if (r.status === 'ok') {
+                $('#email-status').text(r.message || 'Письмо отправлено!');
+                $('#gift-email').prop('disabled', true);
+                $('#send-email').prop('disabled', true);
+            } else {
+                alert(r.error || 'Ошибка отправки');
+            }
+        }, 'json');
+    });
+});
+</script>
+
+<style>
+.button {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-size: 18px;
+    cursor: pointer;
+}
+.button:hover { background: #ff5252; }
+</style>
